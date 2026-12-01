@@ -166,7 +166,8 @@ def get_files_for_project(project_name):
             if cur_tuple[0].split("/")[-1] == _dir:
                 for _sub_dir in cur_tuple[1]:
                     if _sub_dir not in HIDDEN_DIRECTORIES:
-                        dir_tuple = (dir_tuple[0], dir_tuple[1] + (_sub_dir,))
+                        # trailing slash marks it as a directory rather than a file
+                        dir_tuple = (dir_tuple[0], dir_tuple[1] + (_sub_dir + "/",))
                 if len(cur_tuple[2]) < SUBDIRECTORY_FILECOUNT_LIMIT:
                     for _sub_file in cur_tuple[2]:
                         dir_tuple = (dir_tuple[0], dir_tuple[1] + (_sub_file,))
@@ -233,7 +234,8 @@ def get_files_for_example(example_path):
             if cur_tuple[0].split("/")[-1] == _dir:
                 for _sub_dir in cur_tuple[1]:
                     if _sub_dir not in HIDDEN_DIRECTORIES:
-                        dir_tuple = (dir_tuple[0], dir_tuple[1] + (_sub_dir,))
+                        # trailing slash marks it as a directory rather than a file
+                        dir_tuple = (dir_tuple[0], dir_tuple[1] + (_sub_dir + "/",))
                 for _sub_file in cur_tuple[2]:
                     if _sub_file.split(".")[-1] in SHOWN_FILETYPES_EXAMPLE:
                         dir_tuple = (dir_tuple[0], dir_tuple[1] + (_sub_file,))

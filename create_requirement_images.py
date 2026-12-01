@@ -107,6 +107,8 @@ FILE_TYPE_ICON_MAP = {
     "csv": file_empty_icon,
     "json": file_icon,
     "license": file_empty_icon,
+    "rom": file_empty_icon,
+    "tap": file_empty_icon,
 }
 
 # If this is not done, the images fail to load in the subprocesses.
@@ -118,6 +120,13 @@ def arch_mpy_module(file_name):
     """Return the module name of an arch specific .mpy file, otherwise None"""
     match = ARCH_MPY_PATTERN.match(file_name)
     return match.group(1) if match else None
+
+
+def is_folder_name(name):
+    """Guess whether a lib entry is a package folder rather than a file"""
+    if name.endswith(".mpy") or name.endswith(".py"):
+        return False
+    return "." not in name[-5:]
 
 
 def file_sort_key(file_name):
@@ -180,7 +189,7 @@ def generate_requirement_image(
                         mask=file_icon,
                     )
 
-            elif "." in requirement_name[-5:]:
+            elif not is_folder_name(requirement_name):
                 if hidden:
                     img.paste(
                         file_empty_hidden_icon,
@@ -413,11 +422,17 @@ def generate_requirement_image(
             )
             for sub_file in sub_files_to_draw:
                 extra_rows += 1
-                cur_file_extension = sub_file.split(".")[-1]
-                cur_file_icon = FILE_TYPE_ICON_MAP.get(cur_file_extension, folder_icon)
                 triangle_icon = None
-                if cur_file_icon == folder_icon:
+                # sub directories are marked with a trailing slash by get_imports
+                if sub_file.endswith("/"):
+                    sub_file = sub_file[:-1]
+                    cur_file_icon = folder_icon
                     triangle_icon = right_triangle
+                else:
+                    cur_file_extension = sub_file.split(".")[-1]
+                    cur_file_icon = FILE_TYPE_ICON_MAP.get(
+                        cur_file_extension, file_empty_icon
+                    )
                 make_line(
                     sub_file,
                     (
@@ -518,7 +533,7 @@ def generate_requirement_image(
 
         for i, lib_name in enumerate(libraries):
             triangle_icon = None
-            if not lib_name.endswith(".mpy"):
+            if is_folder_name(lib_name):
                 triangle_icon = right_triangle
             make_line(
                 lib_name,
@@ -562,7 +577,9 @@ def generate_requirement_image(
             if not isinstance(file, tuple):
                 continue
             if file[0] == "lib":
-                _custom_libs = file[1]
+                # drop the trailing slash that get_imports uses to mark
+                # sub directories so they match package names in the bundle
+                _custom_libs = tuple(name.rstrip("/") for name in file[1])
                 remove_files.append(file)
         for file in remove_files:
             project_file_set.remove(file)
